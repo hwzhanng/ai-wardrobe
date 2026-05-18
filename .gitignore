@@ -1,0 +1,13 @@
+﻿node_modules
+.next
+.env
+.env.local
+*.log
+storage/*
+!storage/.gitkeep
+!storage/garments/.gitkeep
+!storage/normalized/.gitkeep
+!storage/outfits/.gitkeep
+!storage/inspirations/.gitkeep
+prisma/dev.db
+prisma/dev.db-journal

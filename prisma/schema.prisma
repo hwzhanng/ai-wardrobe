@@ -1,0 +1,161 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum SourceType {
+  user_photo
+  merchant_photo
+}
+
+enum GarmentStatus {
+  draft
+  ready
+  failed
+}
+
+enum GarmentMajorCategory {
+  top
+  bottom
+  outerwear
+  shoes
+  onepiece
+  accessory
+  other
+}
+
+enum GarmentColorFamily {
+  black_gray
+  white_beige
+  blue
+  green
+  brown_khaki
+  red_orange
+  yellow
+  purple
+  pink
+  multicolor
+  other
+}
+
+enum GarmentStyle {
+  minimal
+  casual
+  smart_casual
+  formal
+  street
+  outdoor
+  sport
+  vintage
+}
+
+enum GarmentPreference {
+  like
+  neutral
+  dislike
+  never
+}
+
+enum JobType {
+  garment_analyze
+  garment_normalize
+  outfit_generate
+  inspiration_analyze
+  outfit_evaluate
+}
+
+enum JobStatus {
+  pending
+  running
+  done
+  failed
+}
+
+model Garment {
+  id                String        @id @default(cuid())
+  name              String
+  category          String?
+  subCategory       String?
+  majorCategory     GarmentMajorCategory?
+  colorFamily       GarmentColorFamily?
+  styleLabel        GarmentStyle?
+  isBasic           Boolean       @default(false)
+  basicCode         String?
+  colorPrimary      String?
+  colorPaletteJson  Json?
+  pattern           String?
+  material          String?
+  thicknessLevel    Int?
+  seasonTagsJson    Json?
+  styleTagsJson     Json?
+  warmthScore       Int?
+  formality         Int?
+  sourceType        SourceType
+  preference        GarmentPreference @default(neutral)
+  processingStage   String @default("idle")
+  processingProgress Int @default(0)
+  failureReason     String?
+  originalImagePath String
+  normalizedImagePath String?
+  analysisText      String?
+  status            GarmentStatus @default(draft)
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+}
+
+model Outfit {
+  id                 String   @id @default(cuid())
+  name               String
+  garmentIdsJson     Json
+  logicText          String?
+  seasonFitScore     Int?
+  colorHarmonyScore  Int?
+  wearabilityScore   Int?
+  practicalityScore  Int?
+  overallScore       Int?
+  renderedImagePath  String?
+  evaluationText     String?
+  wearableReasonsJson Json?
+  weakReasonsJson     Json?
+  missingItemsJson    Json?
+  replaceHintsJson    Json?
+  isFavorite         Boolean  @default(false)
+  createdAt          DateTime @default(now())
+}
+
+model InspirationLook {
+  id                   String   @id @default(cuid())
+  title                String
+  imagePath            String
+  colorAnalysisJson    Json?
+  styleAnalysisText    String?
+  matchedGarmentIdsJson Json?
+  mimicOutfitId        String?
+  createdAt            DateTime @default(now())
+}
+
+model WardrobeAnalysisCache {
+  id          String   @id @default(cuid())
+  seasonMode  String
+  wardrobeHash String
+  resultJson  Json
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([seasonMode, wardrobeHash])
+}
+
+model Job {
+  id         String    @id @default(cuid())
+  type       JobType
+  inputJson  Json?
+  status     JobStatus @default(pending)
+  resultJson Json?
+  errorText  String?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+}
